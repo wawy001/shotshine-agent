@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-09-29/server.schema.json",
   "name": "io.github.wawy001/shotshine",
   "title": "Shotshine",
-  "description": "Create Google Play screenshots and feature graphics with real device frames. Free preview; user pays once.",
+  "description": "Google Play screenshots and feature graphics in real device frames. Free preview, pay once.",
   "version": "1.0.0",
   "websiteUrl": "https://shotshine.app/agents",
   "repository": { "url": "https://github.com/wawy001/shotshine-agent", "source": "github" },
