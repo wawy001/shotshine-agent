@@ -1,0 +1,25 @@
+---
+name: shotshine
+description: Create Google Play store images (screenshots inside real device frames, feature graphic, fastlane ZIP) from an Android app's raw screenshots. Use when the user wants Play Store screenshots, a feature graphic or store listing images.
+---
+
+# Shotshine — Google Play store images
+
+Shotshine puts the app's screenshots inside real devices (phone, tablet, foldable, Chromebook, TV, Wear OS, car, XR) with headlines and creates the 1024 × 500 feature graphic. Free preview; the **user** pays once on the order page. No account.
+
+## Connect (pick one)
+- MCP: `https://shotshine.app/mcp` (tools `shotshine_create_preview`, `shotshine_get_order`, `shotshine_suggest_headlines`, `shotshine_get_specs`)
+- CLI: `npx shotshine`
+- REST: `https://shotshine.app/openapi.json` (header `X-Shotshine-Client: <your name>`)
+
+## Steps
+1. Find the screenshots (e.g. `fastlane/metadata/android/*/images/phoneScreenshots/`, `screenshots/`) and the app name (`strings.xml` → `app_name`).
+2. Write one short headline per screenshot (≤ 24 characters, benefit, not feature). Optional: `shotshine_suggest_headlines`.
+3. Create the preview:
+   `npx shotshine preview --name "<App>" --headline "<h1>" --headline "<h2>" <file1> <file2>`
+4. Show the user the preview image and the **order page link**. The user chooses a version, accepts the terms and pays there. Never pay or ask for payment details yourself.
+5. After the user paid: `npx shotshine pull <order-id>` → unpacks into `fastlane/metadata/android/`. Then `fastlane supply` or upload in the Play Console. Never ask for Google credentials.
+
+## Errors
+Every error has `error`, `message`, `fix`, `trace`. Fix the input as `fix` says and retry once; if it keeps failing, give the user the `trace`.
+Limits: 5 free agent previews per connection and day; PNG/JPEG/WebP, 15 MB per file, 60 MB per order.
