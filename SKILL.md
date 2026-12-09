@@ -17,7 +17,7 @@ By creating a preview through Shotshine's API you, and the user on whose behalf 
 
 ## Steps
 1. Find the screenshots (e.g. `fastlane/metadata/android/*/images/phoneScreenshots/`, `screenshots/`) and the app name (`strings.xml` → `app_name`). Send complete device sets: car needs portrait AND landscape screenshots (2+ each), foldable unfolded and folded ones; minimum images (Play blockers): phone, tablets, Chromebook 2; XR 4; TV and Wear OS 1 (4+ at ≥1080 px is only recommended for featuring) — otherwise the set is delivered but not upload-ready.
-2. Optional, more store languages (included in Plus, the user picks Plus on the order page): add `--language de-DE --language fr-FR` (MCP/REST: `languages`). Shotshine translates headlines, claim and tagline after payment and creates every image per language. Choices: en-US de-DE fr-FR es-ES es-419 pt-BR it-IT nl-NL pl-PL tr-TR id vi ru-RU.
+2. Optional, more store languages (included in Plus, the user picks Plus on the order page): add `--language de-DE --language fr-FR` (MCP/REST: `languages`). Shotshine translates headlines, claim, tagline and the short and full store descriptions after payment and creates every image per language; tell the user to review the translations before publishing. Choices: en-US de-DE fr-FR es-ES es-419 pt-BR it-IT nl-NL pl-PL tr-TR id vi ru-RU.
 3. Write one short headline per screenshot (≤ 24 characters, benefit, not feature). Optional: `shotshine_suggest_headlines`.
 4. Create the preview:
    `npx shotshine preview --name "<App>" --headline "<h1>" --headline "<h2>" <file1> <file2>`
