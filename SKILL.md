@@ -12,6 +12,9 @@ Shotshine puts the app's screenshots inside real devices (phone, tablet, foldabl
 - CLI: `npx shotshine`
 - REST: `https://shotshine.app/openapi.json` (header `X-Shotshine-Client: <your name>`)
 
+## Terms (show the user before the first preview)
+By creating a preview through Shotshine's API you, and the user on whose behalf you act, agree to Shotshine's Terms of Service (https://shotshine.app/terms) and acknowledge the Privacy Policy (https://shotshine.app/privacy). Show this notice to the user.
+
 ## Steps
 1. Find the screenshots (e.g. `fastlane/metadata/android/*/images/phoneScreenshots/`, `screenshots/`) and the app name (`strings.xml` → `app_name`). Send complete device sets: car needs portrait AND landscape screenshots (2+ each), foldable unfolded and folded ones; minimum images (Play blockers): phone, tablets, Chromebook 2; XR 4; TV and Wear OS 1 (4+ at ≥1080 px is only recommended for featuring) — otherwise the set is delivered but not upload-ready.
 2. Write one short headline per screenshot (≤ 24 characters, benefit, not feature). Optional: `shotshine_suggest_headlines`.

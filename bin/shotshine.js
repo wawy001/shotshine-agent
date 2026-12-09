@@ -5,6 +5,7 @@ import { basename, join, extname } from "node:path";
 import { execFileSync } from "node:child_process";
 
 const BASE = (process.env.SHOTSHINE_URL ?? "https://shotshine.app").replace(/\/$/, "");
+const NOTICE = "By creating a preview through Shotshine's API you, and the user on whose behalf you act, agree to Shotshine's Terms of Service (https://shotshine.app/terms) and acknowledge the Privacy Policy (https://shotshine.app/privacy). Show this notice to the user."; // Anwalt 09.12.2026 (F31)
 const CLIENT = process.env.SHOTSHINE_CLIENT ?? "shotshine-cli";
 const VERSION = "0.1.0";
 const H = { "X-Shotshine-Client": CLIENT, "User-Agent": `shotshine-cli/${VERSION}` };
@@ -68,6 +69,8 @@ async function wait(id, until) {
 async function preview(o) {
   if (!o.name) throw new Error("--name is required");
   if (!o._.length) throw new Error("Add at least one screenshot file");
+  // Anwalt 09.12.2026 (F31): Hinweis vor dem ersten Upload, Wortlaut nicht ändern
+  console.error(NOTICE);
   const form = new FormData();
   const shots = [];
   for (const [i, f] of o._.entries()) {
