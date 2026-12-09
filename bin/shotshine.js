@@ -7,14 +7,14 @@ import { execFileSync } from "node:child_process";
 const BASE = (process.env.SHOTSHINE_URL ?? "https://shotshine.app").replace(/\/$/, "");
 const NOTICE = "By creating a preview through Shotshine's API you, and the user on whose behalf you act, agree to Shotshine's Terms of Service (https://shotshine.app/terms) and acknowledge the Privacy Policy (https://shotshine.app/privacy). Show this notice to the user."; // Anwalt 09.12.2026 (F31)
 const CLIENT = process.env.SHOTSHINE_CLIENT ?? "shotshine-cli";
-const VERSION = "0.1.0";
+const VERSION = "0.2.0";
 const H = { "X-Shotshine-Client": CLIENT, "User-Agent": `shotshine-cli/${VERSION}` };
 const TYPES = { ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp" };
 
 const HELP = `shotshine ${VERSION} — Google Play screenshots in real device frames
 
 Usage:
-  shotshine preview --name "My App" [--headline "Text" ...] [--platform phone] [--locale en-US] [--no-wait] <screenshots...>
+  shotshine preview --name "My App" [--headline "Text" ...] [--platform phone] [--locale en-US] [--language de-DE ...] [--no-wait] <screenshots...>
   shotshine status <order-id>
   shotshine pull <order-id> [--out fastlane/metadata/android]
   shotshine specs
@@ -23,11 +23,12 @@ Flow: preview → you check the preview and pay once on the order page → pull 
 Docs: ${BASE}/agents`;
 
 function args(argv) {
-  const o = { _: [], headline: [] };
+  const o = { _: [], headline: [], language: [] };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === "--no-wait") o.noWait = true;
     else if (a === "--headline") o.headline.push(argv[++i] ?? "");
+    else if (a === "--language") o.language.push(argv[++i] ?? ""); // Plus: weitere Store-Sprachen
     else if (a.startsWith("--")) o[a.slice(2)] = argv[++i];
     else o._.push(a);
   }
@@ -80,7 +81,7 @@ async function preview(o) {
     form.append(file, new Blob([await readFile(f)], { type }), file);
     shots.push({ file, headline: o.headline[i] ?? "", ...(o.platform ? { platforms: o.platform.split(",") } : {}) });
   }
-  form.append("order", JSON.stringify({ name: o.name, ...(o.locale ? { locale: o.locale } : {}), screenshots: shots }));
+  form.append("order", JSON.stringify({ name: o.name, ...(o.locale ? { locale: o.locale } : {}), ...(o.language.length ? { languages: o.language } : {}), screenshots: shots }));
   const created = await api("/api/v1/orders", { method: "POST", body: form, headers: { "X-Idempotency-Key": crypto.randomUUID() } });
   console.log(`order ${created.id}`);
   if (o.noWait) return show(created);

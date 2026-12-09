@@ -1,6 +1,6 @@
 {
   "name": "shotshine",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "CLI for Shotshine: create Google Play screenshots and feature graphics with real device frames from any AI agent.",
   "bin": { "shotshine": "bin/shotshine.js" },
   "files": ["bin", "SKILL.md", "README.md", "LICENSE"],
