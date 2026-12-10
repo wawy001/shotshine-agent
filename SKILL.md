@@ -8,7 +8,7 @@ description: Create Google Play store images (screenshots inside real device fra
 Shotshine puts the app's screenshots inside real devices (phone, tablet, foldable, Chromebook, TV, Wear OS, car, XR) with headlines and creates the 1024 × 500 feature graphic. Free preview; the **user** pays once on the order page. No account.
 
 ## Connect (pick one)
-- MCP: `https://shotshine.app/mcp` (tools `shotshine_create_preview`, `shotshine_get_order`, `shotshine_suggest_headlines`, `shotshine_get_specs`)
+- MCP: `https://shotshine.app/mcp` (tools `shotshine_create_preview`, `shotshine_get_order`, `shotshine_suggest_headlines`, `shotshine_brand_dna`, `shotshine_get_specs`)
 - CLI: `npx shotshine`
 - REST: `https://shotshine.app/openapi.json` (header `X-Shotshine-Client: <your name>`)
 
@@ -19,10 +19,11 @@ By creating a preview through Shotshine's API you, and the user on whose behalf 
 1. Find the screenshots (e.g. `fastlane/metadata/android/*/images/phoneScreenshots/`, `screenshots/`) and the app name (`strings.xml` → `app_name`). Send complete device sets: car needs portrait AND landscape screenshots (2+ each), foldable unfolded and folded ones; minimum images (Play blockers): phone, tablets, Chromebook 2; XR 4; TV and Wear OS 1 (4+ at ≥1080 px is only recommended for featuring) — otherwise the set is delivered but not upload-ready.
 2. Optional, more store languages (included in Plus, the user picks Plus on the order page): add `--language de-DE --language fr-FR` (MCP/REST: `languages`). Shotshine translates headlines, claim, tagline and the short and full store descriptions after payment and creates every image per language; tell the user to review the translations before publishing. Choices: en-US de-DE fr-FR es-ES es-419 pt-BR it-IT nl-NL pl-PL tr-TR id vi ru-RU.
 3. Write one short headline per screenshot (≤ 24 characters, benefit, not feature). Optional: `shotshine_suggest_headlines`.
-4. Create the preview:
+4. Optional: `shotshine_brand_dna` → pass `recommended.font`, `recommended.intro_style` and `recommended.kicker` to `shotshine_create_preview` unless the user chose a look.
+5. Create the preview:
    `npx shotshine preview --name "<App>" --headline "<h1>" --headline "<h2>" <file1> <file2>`
-5. Show the user the preview image and the **order page link**. The user chooses a version, accepts the terms and pays there. Never pay or ask for payment details yourself.
-6. After the user paid: `npx shotshine pull <order-id>` → unpacks into `fastlane/metadata/android/`. Then `fastlane supply` or upload in the Play Console. Never ask for Google credentials.
+6. Show the user the preview image and the **order page link**. The user chooses a version, accepts the terms and pays there. Never pay or ask for payment details yourself.
+7. After the user paid: `npx shotshine pull <order-id>` → unpacks into `fastlane/metadata/android/`. Then `fastlane supply` or upload in the Play Console. Never ask for Google credentials.
 
 ## Errors
 Every error has `error`, `message`, `fix`, `trace`. Fix the input as `fix` says and retry once; if it keeps failing, give the user the `trace`.
