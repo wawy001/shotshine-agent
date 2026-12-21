@@ -5,7 +5,7 @@ description: Create Google Play store images (screenshots inside real device fra
 
 # Shotshine — Google Play store images
 
-Shotshine puts the app's screenshots inside real devices (phone, tablet, foldable, Chromebook, TV, Wear OS, car, XR) with headlines and creates the 1024 × 500 feature graphic. Free preview; the **user** pays once on the order page. No account.
+Shotshine puts the app's screenshots inside real devices (phone, tablet, foldable, Chromebook, TV, Wear OS, car, XR) with headlines and creates the 1024 × 500 feature graphic. Free preview; the **user** chooses Free Starter (€0: 2 phone screenshots + feature graphic), Basic (€6.99) or Plus (€9.99) on the order page. One-time payment, no account, no subscription.
 
 ## Connect (pick one)
 - MCP: `https://shotshine.app/mcp` (tools `shotshine_create_preview`, `shotshine_get_order`, `shotshine_suggest_headlines`, `shotshine_brand_dna`, `shotshine_get_specs`)
@@ -22,8 +22,8 @@ By creating a preview through Shotshine's API you, and the user on whose behalf 
 4. Optional: `shotshine_brand_dna` → pass `recommended.font`, `recommended.intro_style` and `recommended.kicker` to `shotshine_create_preview` unless the user chose a look.
 5. Create the preview:
    `npx shotshine preview --name "<App>" --headline "<h1>" --headline "<h2>" <file1> <file2>`
-6. Show the user the preview image and the **order page link**. The user chooses a version, accepts the terms and pays there. Never pay or ask for payment details yourself.
-7. After the user paid: `npx shotshine pull <order-id>` → unpacks into `fastlane/metadata/android/`. Then `fastlane supply` or upload in the Play Console. Never ask for Google credentials.
+6. Show the user the preview image and the **order page link**. The user chooses a version and a package (Free Starter €0, Basic or Plus), accepts the terms and checks out there. Never check out, pay or ask for payment details yourself.
+7. After the user checked out: `npx shotshine pull <order-id>` → Basic and Plus unpack into `fastlane/metadata/android/`; Free Starter is a flat ZIP (`phone_1.png`, `phone_2.png`, `feature_graphic.png`) and goes into `shotshine-<id>/` for manual upload. Then `fastlane supply` or upload in the Play Console. Never ask for Google credentials.
 
 ## Errors
 Every error has `error`, `message`, `fix`, `trace`. Fix the input as `fix` says and retry once; if it keeps failing, give the user the `trace`.

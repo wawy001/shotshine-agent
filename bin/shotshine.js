@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Shotshine CLI — thin client for https://shotshine.app/api/v1 (no dependencies, Node 20+).
-import { readFile, writeFile, mkdir } from "node:fs/promises";
+import { readFile, writeFile, mkdir, rename } from "node:fs/promises";
 import { basename, join, extname } from "node:path";
 import { execFileSync } from "node:child_process";
 
@@ -19,7 +19,7 @@ Usage:
   shotshine pull <order-id> [--out fastlane/metadata/android]
   shotshine specs
 
-Flow: preview → you check the preview and pay once on the order page → pull the ZIP.
+Flow: preview → you check the preview and choose Free Starter (€0), Basic or Plus on the order page → pull the ZIP.
 Docs: ${BASE}/agents`;
 
 function args(argv) {
@@ -49,7 +49,7 @@ function show(o) {
   console.log(`${o.step} · ${o.progress ?? 0}% — ${o.message ?? ""}`);
   if (o.timeline?.length) console.log(`  steps: ${o.timeline.join(" → ")}`);
   for (const p of o.previews ?? []) console.log(`  preview: ${p.url}`);
-  if (o.step === "preview_ready") console.log(`\n  Open to choose, pay and download: ${o.order_page}`);
+  if (o.step === "preview_ready") console.log(`\n  Open to choose a package and download: ${o.order_page}`);
   if (o.download) console.log(`  download: ${o.download}`);
   if (o.error) console.log(`  error: ${o.error}`);
 }
@@ -88,14 +88,26 @@ async function preview(o) {
   await wait(created.id, ["preview_ready", "done"]);
 }
 
-async function pull(id, out = "fastlane/metadata/android") {
+const FASTLANE = "fastlane/metadata/android";
+// Free Starter is a flat ZIP (phone_1.png, …) for manual upload — it does not belong into the fastlane folders.
+const isFlat = (zip) => { try { return !execFileSync("unzip", ["-Z1", zip], { encoding: "utf8" }).trim().split("\n").some((n) => n.includes("/")); } catch { return false; } };
+
+async function pull(id, dir) {
   const o = await wait(id, ["done"]);
-  if (!o.download) throw new Error("No download yet — pay on the order page first: " + o.order_page);
+  if (!o.download) throw new Error("No download yet — choose a package on the order page first: " + o.order_page);
   const r = await fetch(o.download);
   if (!r.ok) throw new Error(`Download failed (${r.status}) — the link is valid for 24 hours.`);
+  const data = Buffer.from(await r.arrayBuffer());
+  const name = `shotshine-${id.slice(0, 8)}`;
+  let out = dir ?? FASTLANE;
   await mkdir(out, { recursive: true });
-  const zip = join(out, `shotshine-${id.slice(0, 8)}.zip`);
-  await writeFile(zip, Buffer.from(await r.arrayBuffer()));
+  let zip = join(out, `${name}.zip`);
+  await writeFile(zip, data);
+  if (!dir && isFlat(zip)) {
+    await mkdir(name, { recursive: true });
+    await rename(zip, join(name, `${name}.zip`));
+    out = name; zip = join(name, `${name}.zip`);
+  }
   console.log(`saved ${zip}`);
   try { execFileSync("unzip", ["-o", "-q", zip, "-d", out]); console.log(`unpacked into ${out}`); } catch { console.log(`unpack with: unzip ${basename(zip)}`); }
 }

@@ -7,7 +7,7 @@
 
 <p align="center">
   Let Claude Code, Cursor, Codex or any agent create your <b>Google Play screenshots</b> — every screenshot inside a real device, plus the feature graphic, as a fastlane-ready ZIP.<br>
-  Free preview · you pay once · no account
+  Free preview · Free Starter (€0) or one-time Basic (€6.99) / Plus (€9.99) · no account · no subscription
 </p>
 
 <p align="center">
@@ -28,8 +28,11 @@ Then ask: *“Create Play Store screenshots for this app with Shotshine.”*
 **Any terminal**
 ```bash
 npx shotshine preview --name "My App" --headline "Plan your day" --headline "Track habits" shots/1.png shots/2.png
-# → free preview + the order page link: you choose, pay once, done
+# → free preview + the order page link: you choose Free Starter (€0), Basic or Plus, done
 npx shotshine pull <order-id>     # ZIP → fastlane/metadata/android/
+npx shotshine status <order-id>   # progress and the download once it is ready
+npx shotshine specs               # formats, sizes, packages
+# more Play Store languages (Plus): --language de-DE --language fr-FR (headlines, claim and store texts are translated)
 ```
 
 **Cursor** `.cursor/mcp.json` · **VS Code** `.vscode/mcp.json` · **Codex** `~/.codex/config.toml` — see [shotshine.app/agents](https://shotshine.app/agents).
@@ -37,20 +40,21 @@ npx shotshine pull <order-id>     # ZIP → fastlane/metadata/android/
 ## What you get
 - Phone, 7″ and 10″ tablet, foldable — and with Plus: Chromebook, Android TV + banner, Wear OS, Android Automotive, Android XR
 - Every screenshot inside a real device frame, headline checked against real font metrics
-- Feature graphic 1024 × 500, icon, store texts
+- Feature graphic 1024 × 500, icon, store texts; with Plus up to 13 extra store languages (14 in total), translated automatically
+- **Free Starter (€0):** the Google Play minimum — 2 framed phone mockups + the 1024 × 500 feature graphic as flat PNGs, original language, no watermark, no card
 - Every file passes Google Play's rules (size, aspect ratio, no alpha, file size)
 - One ZIP in the `fastlane supply` layout
 
 ## How it works
 1. Your agent uploads screenshots and headlines (no account).
 2. You see the free preview.
-3. You pay once on the order page — your agent never pays.
+3. You pick Free Starter (€0), Basic (€6.99) or Plus (€9.99, one-time) on the order page — your agent never pays or confirms for you.
 4. Your agent pulls the ZIP into your repo.
 
 ## Use it from
 | | |
 |---|---|
-| MCP | `https://shotshine.app/mcp` (Streamable HTTP, no key) |
+| MCP | `https://shotshine.app/mcp` (Streamable HTTP, no key; tools `shotshine_create_preview`, `shotshine_get_order`, `shotshine_suggest_headlines`, `shotshine_brand_dna`, `shotshine_get_specs`) |
 | CLI | `npx shotshine` (Node 20+, no dependencies) |
 | REST | [`/openapi.json`](https://shotshine.app/openapi.json) |
 | Skill | [`SKILL.md`](SKILL.md) for agents that load skills |
