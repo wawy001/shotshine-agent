@@ -1,11 +1,11 @@
 ---
 name: shotshine
-description: Create Google Play store images (screenshots inside real device frames, feature graphic, fastlane ZIP) from an Android app's raw screenshots. Use when the user wants Play Store screenshots, a feature graphic or store listing images.
+description: Create App Store and Google Play store images (screenshots inside device frames, feature graphic, fastlane ZIP) from an app's raw screenshots. Use when the user wants App Store or Play Store screenshots, a feature graphic or store listing images.
 ---
 
-# Shotshine — Google Play store images
+# Shotshine — App Store and Google Play images
 
-Shotshine puts the app's screenshots inside real devices (phone, tablet, foldable, Chromebook, TV, Wear OS, car, XR) with headlines and creates the 1024 × 500 feature graphic. Free preview; the **user** chooses Free Starter (€0: 2 phone screenshots + feature graphic), Basic (€6.99) or Plus (€9.99) on the order page. One-time payment, no account, no subscription.
+Shotshine puts the app's screenshots inside real devices (phone, tablet, foldable, Chromebook, TV, Wear OS, car, XR; iPhone, iPad, iPhone Duo, Mac, Apple TV, Apple Vision Pro) with headlines and creates the 1024 × 500 feature graphic. Apple Watch images are the plain app screens. One order covers Google Play, the App Store or both at the same price. Free preview; the **user** chooses Free Starter (€0: 2 phone screenshots + feature graphic for Google Play, up to 3 iPhone screenshots for the App Store, or both), Basic (€6.99) or Plus (€9.99) on the order page. One-time payment, no account, no subscription.
 
 ## Connect (pick one)
 - MCP: `https://shotshine.app/mcp` (tools `shotshine_create_preview`, `shotshine_get_order`, `shotshine_suggest_headlines`, `shotshine_brand_dna`, `shotshine_get_specs`)
@@ -22,8 +22,11 @@ By creating a preview through Shotshine's API you, and the user on whose behalf 
 4. Optional: `shotshine_brand_dna` → pass `recommended.font`, `recommended.intro_style` and `recommended.kicker` to `shotshine_create_preview` unless the user chose a look.
 5. Create the preview:
    `npx shotshine preview --name "<App>" --headline "<h1>" --headline "<h2>" <file1> <file2>`
+   **App Store:** add `--store ios` or `--store ios,android` and put the device in front of each file: `ios_phone=home.png ios_tablet=pad.png` (`ios_phone`, `ios_tablet`, `ios_duo_inner`, `ios_duo_outer`; Plus: `ios_mac`, `ios_tv`, `ios_vision`, `ios_watch`). MCP/REST: `platforms: ["ios"]` on the order, the device in `platforms` of each screenshot.
+   - Missing devices: `--reuse ios_tablet,tablet_10` creates them from the phone screenshots. Mac, Apple Vision Pro, Apple Watch, Wear OS and car always need their own.
+   - **Ask the user first, never confirm on your own:** `--confirmed cross_os` (App Store images from Android screenshots: nothing Android-specific is visible), `ipad_phone` (iPad images from phone screenshots fit the app), `duo_phone` (the app is made for iPhone Duo; Apple then automatically shows that badge on the App Store page).
 6. Show the user the preview image and the **order page link**. The user chooses a version and a package (Free Starter €0, Basic or Plus), accepts the terms and checks out there. Never check out, pay or ask for payment details yourself.
-7. After the user checked out: `npx shotshine pull <order-id>` → Basic and Plus unpack into `fastlane/metadata/android/`; Free Starter is a flat ZIP (`phone_1.png`, `phone_2.png`, `feature_graphic.png`) and goes into `shotshine-<id>/` for manual upload. Then `fastlane supply` or upload in the Play Console. Never ask for Google credentials.
+7. After the user checked out: `npx shotshine pull <order-id>` → unpacks into the new folder `shotshine-<id>/`, so nothing in the project is replaced. Basic and Plus contain `fastlane/metadata/android/` (supply), `fastlane/screenshots/` (deliver) and a Fastfile with ready-made lanes; Free Starter is a flat set of PNGs for manual upload. `--out .` merges into the project root instead: store texts and images of the same language are replaced, an existing `fastlane/Fastfile` stays — then add our lanes to it. Upload only when the user says so. Never ask for Google or Apple credentials.
 
 ## Errors
 Every error has `error`, `message`, `fix`, `trace`. Fix the input as `fix` says and retry once; if it keeps failing, give the user the `trace`.

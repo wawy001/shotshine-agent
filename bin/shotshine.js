@@ -1,34 +1,41 @@
 #!/usr/bin/env node
 // Shotshine CLI — thin client for https://shotshine.app/api/v1 (no dependencies, Node 20+).
-import { readFile, writeFile, mkdir, rename } from "node:fs/promises";
+import { existsSync } from "node:fs";
+import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { basename, join, extname } from "node:path";
 import { execFileSync } from "node:child_process";
 
 const BASE = (process.env.SHOTSHINE_URL ?? "https://shotshine.app").replace(/\/$/, "");
 const NOTICE = "By creating a preview through Shotshine's API you, and the user on whose behalf you act, agree to Shotshine's Terms of Service (https://shotshine.app/terms) and acknowledge the Privacy Policy (https://shotshine.app/privacy). Show this notice to the user."; // Anwalt 09.12.2026 (F31)
 const CLIENT = process.env.SHOTSHINE_CLIENT ?? "shotshine-cli";
-const VERSION = "0.2.0";
+const VERSION = "0.3.0";
 const H = { "X-Shotshine-Client": CLIENT, "User-Agent": `shotshine-cli/${VERSION}` };
 const TYPES = { ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp" };
 
-const HELP = `shotshine ${VERSION} — Google Play screenshots in real device frames
+const HELP = `shotshine ${VERSION} — App Store and Google Play screenshots in device frames
 
 Usage:
   shotshine preview --name "My App" [--headline "Text" ...] [--platform phone] [--locale en-US] [--language de-DE ...] [--no-wait] <screenshots...>
+  shotshine preview --name "My App" --store ios,android a1.png a2.png ios_phone=i1.png ios_tablet=p1.png
   shotshine status <order-id>
-  shotshine pull <order-id> [--out fastlane/metadata/android]
+  shotshine pull <order-id> [--out <folder>]
   shotshine specs
+
+App Store: --store ios or --store ios,android (same price). Put the device in front of a file: ios_phone=home.png.
+  --reuse ios_tablet,tablet_10   create more devices from the phone screenshots
+  --confirmed <value>            only after the user explicitly agreed (values: shotshine specs)
 
 Flow: preview → you check the preview and choose Free Starter (€0), Basic or Plus on the order page → pull the ZIP.
 Docs: ${BASE}/agents`;
 
 function args(argv) {
-  const o = { _: [], headline: [], language: [] };
+  const o = { _: [], headline: [], language: [], confirmed: [] };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === "--no-wait") o.noWait = true;
     else if (a === "--headline") o.headline.push(argv[++i] ?? "");
     else if (a === "--language") o.language.push(argv[++i] ?? ""); // Plus: weitere Store-Sprachen
+    else if (a === "--confirmed") o.confirmed.push(...(argv[++i] ?? "").split(",").filter(Boolean)); // only after the user agreed
     else if (a.startsWith("--")) o[a.slice(2)] = argv[++i];
     else o._.push(a);
   }
@@ -72,44 +79,46 @@ async function preview(o) {
   if (!o._.length) throw new Error("Add at least one screenshot file");
   // Anwalt 09.12.2026 (F31): Hinweis vor dem ersten Upload, Wortlaut nicht ändern
   console.error(NOTICE);
+  const list = (v) => (v ?? "").split(",").map((x) => x.trim()).filter(Boolean);
+  const stores = list(o.store);
+  for (const x of stores) if (x !== "ios" && x !== "android") throw new Error("--store: use ios, android or ios,android");
   const form = new FormData();
   const shots = [];
-  for (const [i, f] of o._.entries()) {
+  for (const [i, entry] of o._.entries()) {
+    const [, device, f] = entry.match(/^(?:([a-z][a-z0-9_]*)=)?(.+)$/s);
+    const platforms = device ? [device] : list(o.platform);
     const type = TYPES[extname(f).toLowerCase()];
     if (!type) throw new Error(`${f}: use PNG, JPEG or WebP`);
     const file = `${i + 1}${extname(f).toLowerCase().replace(".jpeg", ".jpg")}`;
     form.append(file, new Blob([await readFile(f)], { type }), file);
-    shots.push({ file, headline: o.headline[i] ?? "", ...(o.platform ? { platforms: o.platform.split(",") } : {}) });
+    shots.push({ file, headline: o.headline[i] ?? "", ...(platforms.length ? { platforms } : {}) });
   }
-  form.append("order", JSON.stringify({ name: o.name, ...(o.locale ? { locale: o.locale } : {}), ...(o.language.length ? { languages: o.language } : {}), screenshots: shots }));
+  form.append("order", JSON.stringify({ name: o.name, ...(o.locale ? { locale: o.locale } : {}), ...(o.language.length ? { languages: o.language } : {}), ...(stores.length ? { platforms: stores } : {}), ...(o.reuse ? { reuse: { targets: list(o.reuse) } } : {}), ...(o.confirmed.length ? { confirmed: o.confirmed } : {}), screenshots: shots }));
   const created = await api("/api/v1/orders", { method: "POST", body: form, headers: { "X-Idempotency-Key": crypto.randomUUID() } });
   console.log(`order ${created.id}`);
   if (o.noWait) return show(created);
   await wait(created.id, ["preview_ready", "done"]);
 }
 
-const FASTLANE = "fastlane/metadata/android";
-// Free Starter is a flat ZIP (phone_1.png, …) for manual upload — it does not belong into the fastlane folders.
-const isFlat = (zip) => { try { return !execFileSync("unzip", ["-Z1", zip], { encoding: "utf8" }).trim().split("\n").some((n) => n.includes("/")); } catch { return false; } };
-
+// The ZIP brings its own folders (fastlane/, shotshine/; Free Starter: flat files). Default: a separate folder, so nothing in the
+// project is replaced. --out . merges into the project root; an existing Fastfile always stays.
 async function pull(id, dir) {
   const o = await wait(id, ["done"]);
   if (!o.download) throw new Error("No download yet — choose a package on the order page first: " + o.order_page);
   const r = await fetch(o.download);
   if (!r.ok) throw new Error(`Download failed (${r.status}) — the link is valid for 24 hours.`);
-  const data = Buffer.from(await r.arrayBuffer());
   const name = `shotshine-${id.slice(0, 8)}`;
-  let out = dir ?? FASTLANE;
+  const out = dir === undefined ? name : dir.replace(/(^|\/)fastlane(\/metadata(\/android)?)?\/?$/, "") || ".";
   await mkdir(out, { recursive: true });
-  let zip = join(out, `${name}.zip`);
-  await writeFile(zip, data);
-  if (!dir && isFlat(zip)) {
-    await mkdir(name, { recursive: true });
-    await rename(zip, join(name, `${name}.zip`));
-    out = name; zip = join(name, `${name}.zip`);
-  }
+  const zip = join(out, `${name}.zip`);
+  await writeFile(zip, Buffer.from(await r.arrayBuffer()));
   console.log(`saved ${zip}`);
-  try { execFileSync("unzip", ["-o", "-q", zip, "-d", out]); console.log(`unpacked into ${out}`); } catch { console.log(`unpack with: unzip ${basename(zip)}`); }
+  const keep = existsSync(join(out, "fastlane/Fastfile"));
+  try {
+    execFileSync("unzip", ["-o", "-q", zip, "-d", out, ...(keep ? ["-x", "fastlane/Fastfile"] : [])], { stdio: ["ignore", "ignore", "pipe"] });
+    console.log(`unpacked into ${out}`);
+    if (keep) console.log("kept your fastlane/Fastfile — the lanes for this set are in the ZIP");
+  } catch { console.log(`unpack with: unzip ${basename(zip)}`); }
 }
 
 const o = args(process.argv.slice(2));

@@ -6,7 +6,7 @@
 <h1 align="center">Shotshine for AI agents</h1>
 
 <p align="center">
-  Let Claude Code, Cursor, Codex or any agent create your <b>Google Play screenshots</b> — every screenshot inside a real device, plus the feature graphic, as a fastlane-ready ZIP.<br>
+  Let Claude Code, Cursor, Codex or any agent create your <b>App Store and Google Play screenshots</b> — in device frames, with headlines and the feature graphic, as a fastlane-ready ZIP.<br>
   Free preview · Free Starter (€0) or one-time Basic (€6.99) / Plus (€9.99) · no account · no subscription
 </p>
 
@@ -23,27 +23,31 @@
 ```bash
 claude mcp add --transport http shotshine https://shotshine.app/mcp
 ```
-Then ask: *“Create Play Store screenshots for this app with Shotshine.”*
+Then ask: *“Create App Store and Play Store screenshots for this app with Shotshine.”*
 
 **Any terminal**
 ```bash
 npx shotshine preview --name "My App" --headline "Plan your day" --headline "Track habits" shots/1.png shots/2.png
 # → free preview + the order page link: you choose Free Starter (€0), Basic or Plus, done
-npx shotshine pull <order-id>     # ZIP → fastlane/metadata/android/
+# App Store, or both stores in one order at the same price: put the device in front of a file
+npx shotshine preview --name "My App" --store ios,android phone=shots/1.png phone=shots/2.png ios_phone=shots/i1.png
+npx shotshine pull <order-id>     # ZIP → shotshine-<id>/ (--out . merges into your project, your Fastfile stays)
 npx shotshine status <order-id>   # progress and the download once it is ready
 npx shotshine specs               # formats, sizes, packages
-# more Play Store languages (Plus): --language de-DE --language fr-FR (headlines, claim and store texts are translated)
+# more store languages (Plus): --language de-DE --language fr-FR (headlines, claim and store texts are translated)
 ```
 
 **Cursor** `.cursor/mcp.json` · **VS Code** `.vscode/mcp.json` · **Codex** `~/.codex/config.toml` — see [shotshine.app/agents](https://shotshine.app/agents).
 
 ## What you get
 - Phone, 7″ and 10″ tablet, foldable — and with Plus: Chromebook, Android TV + banner, Wear OS, Android Automotive, Android XR
-- Every screenshot inside a real device frame, headline checked against real font metrics
+- App Store: iPhone, iPad, iPhone Duo — and with Plus: Mac, Apple TV, Apple Vision Pro, Apple Watch (plain app screens)
+- Phone screenshots can be reused for other devices (`--reuse ios_tablet,tablet_10`); anything Apple cares about has to be confirmed by you first
+- Every other screenshot inside a device frame, headline checked against real font metrics
 - Feature graphic 1024 × 500, icon, store texts; with Plus up to 13 extra store languages (14 in total), translated automatically
-- **Free Starter (€0):** the Google Play minimum — 2 framed phone mockups + the 1024 × 500 feature graphic as flat PNGs, original language, no watermark, no card
-- Every file passes Google Play's rules (size, aspect ratio, no alpha, file size)
-- One ZIP in the `fastlane supply` layout
+- **Free Starter (€0):** 2 framed phone mockups + the 1024 × 500 feature graphic for Google Play, up to 3 iPhone screenshots for the App Store, or both, as flat PNGs, original language, no watermark, no card
+- Every file has the exact store size, without an alpha channel
+- One ZIP with `fastlane supply` and `fastlane deliver` folders and ready-made lanes
 
 ## How it works
 1. Your agent uploads screenshots and headlines (no account).

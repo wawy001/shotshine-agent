@@ -1,14 +1,15 @@
 {
   "name": "shotshine",
-  "version": "0.2.0",
-  "description": "CLI for Shotshine: create Google Play screenshots and feature graphics with real device frames from any AI agent.",
+  "version": "0.3.0",
+  "description": "CLI for Shotshine: create App Store and Google Play screenshots with device frames from any AI agent.",
   "bin": { "shotshine": "bin/shotshine.js" },
   "files": ["bin", "SKILL.md", "README.md", "LICENSE"],
   "mcpName": "io.github.wawy001/shotshine",
   "type": "module",
+  "scripts": { "test": "node --test" },
   "engines": { "node": ">=20" },
   "license": "MIT",
   "homepage": "https://shotshine.app",
   "repository": { "type": "git", "url": "git+https://github.com/wawy001/shotshine-agent.git" },
-  "keywords": ["google-play", "screenshots", "feature-graphic", "app-store", "mcp", "ai-agent", "cli", "fastlane"]
+  "keywords": ["google-play", "screenshots", "feature-graphic", "app-store", "app-store-connect", "iphone", "mcp", "ai-agent", "cli", "fastlane"]
 }
