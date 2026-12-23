@@ -46,6 +46,14 @@ test("App Store order: stores, device per file, reuse and confirmations", async 
   assert.deepEqual(o.screenshots, [{ file: "1.png", headline: "One" }, { file: "2.png", headline: "", platforms: ["ios_phone"] }]);
 });
 
+test("variant B and status bar are sent only when asked for", async () => {
+  const dir = tmp(); writeFileSync(join(dir, "a.png"), "x");
+  const r = await run(dir, "preview", "--no-wait", "--name", "Demo", "--variant-b", "auto", "--status-bar", "off", "a.png");
+  assert.equal(r.code, 0, r.err);
+  assert.equal(order().variant_b, "auto");
+  assert.equal(order().status_bar, "off");
+});
+
 test("Google Play order stays as before; unknown store is refused", async () => {
   const dir = tmp(); writeFileSync(join(dir, "a=b.PNG"), "x");
   await run(dir, "preview", "--no-wait", "--name", "Demo", "--platform", "phone", "./a=b.PNG");

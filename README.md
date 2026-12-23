@@ -43,6 +43,8 @@ npx shotshine specs               # formats, sizes, packages
 - Phone, 7″ and 10″ tablet, foldable — and with Plus: Chromebook, Android TV + banner, Wear OS, Android Automotive, Android XR
 - App Store: iPhone, iPad, iPhone Duo — and with Plus: Mac, Apple TV, Apple Vision Pro, Apple Watch (plain app screens)
 - Phone screenshots can be reused for other devices (`--reuse ios_tablet,tablet_10`); anything Apple cares about has to be confirmed by you first
+- Plus: a second design for a store test (`--variant-b auto`), in its own folder `shotshine/variant_b/`
+- Clean phone status bars, 10:00 and full battery (`--status-bar off` keeps yours)
 - Every other screenshot inside a device frame, headline checked against real font metrics
 - Feature graphic 1024 × 500, icon, store texts; with Plus up to 13 extra store languages (14 in total), translated automatically
 - **Free Starter (€0):** 2 framed phone mockups + the 1024 × 500 feature graphic for Google Play, up to 3 iPhone screenshots for the App Store, or both, as flat PNGs, original language, no watermark, no card

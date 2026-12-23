@@ -8,7 +8,7 @@ import { execFileSync } from "node:child_process";
 const BASE = (process.env.SHOTSHINE_URL ?? "https://shotshine.app").replace(/\/$/, "");
 const NOTICE = "By creating a preview through Shotshine's API you, and the user on whose behalf you act, agree to Shotshine's Terms of Service (https://shotshine.app/terms) and acknowledge the Privacy Policy (https://shotshine.app/privacy). Show this notice to the user."; // Anwalt 09.12.2026 (F31)
 const CLIENT = process.env.SHOTSHINE_CLIENT ?? "shotshine-cli";
-const VERSION = "0.3.0";
+const VERSION = "0.4.0";
 const H = { "X-Shotshine-Client": CLIENT, "User-Agent": `shotshine-cli/${VERSION}` };
 const TYPES = { ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp" };
 
@@ -23,6 +23,8 @@ Usage:
 
 App Store: --store ios or --store ios,android (same price). Put the device in front of a file: ios_phone=home.png.
   --reuse ios_tablet,tablet_10   create more devices from the phone screenshots
+  --variant-b auto               Plus: a second design for a store test (auto, background or a style name)
+  --status-bar off               keep phone status bars as they are (default: clean, 10:00)
   --confirmed <value>            only after the user explicitly agreed (values: shotshine specs)
 
 Flow: preview → you check the preview and choose Free Starter (€0), Basic or Plus on the order page → pull the ZIP.
@@ -93,7 +95,7 @@ async function preview(o) {
     form.append(file, new Blob([await readFile(f)], { type }), file);
     shots.push({ file, headline: o.headline[i] ?? "", ...(platforms.length ? { platforms } : {}) });
   }
-  form.append("order", JSON.stringify({ name: o.name, ...(o.locale ? { locale: o.locale } : {}), ...(o.language.length ? { languages: o.language } : {}), ...(stores.length ? { platforms: stores } : {}), ...(o.reuse ? { reuse: { targets: list(o.reuse) } } : {}), ...(o.confirmed.length ? { confirmed: o.confirmed } : {}), screenshots: shots }));
+  form.append("order", JSON.stringify({ name: o.name, ...(o.locale ? { locale: o.locale } : {}), ...(o.language.length ? { languages: o.language } : {}), ...(stores.length ? { platforms: stores } : {}), ...(o["variant-b"] ? { variant_b: o["variant-b"] } : {}), ...(o["status-bar"] ? { status_bar: o["status-bar"] } : {}), ...(o.reuse ? { reuse: { targets: list(o.reuse) } } : {}), ...(o.confirmed.length ? { confirmed: o.confirmed } : {}), screenshots: shots }));
   const created = await api("/api/v1/orders", { method: "POST", body: form, headers: { "X-Idempotency-Key": crypto.randomUUID() } });
   console.log(`order ${created.id}`);
   if (o.noWait) return show(created);
