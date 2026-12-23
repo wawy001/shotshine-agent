@@ -44,6 +44,7 @@ npx shotshine specs               # formats, sizes, packages
 - App Store: iPhone, iPad, iPhone Duo — and with Plus: Mac, Apple TV, Apple Vision Pro, Apple Watch (plain app screens)
 - Phone screenshots can be reused for other devices (`--reuse ios_tablet,tablet_10`); anything Apple cares about has to be confirmed by you first
 - Plus: a second design for a store test (`--variant-b auto`), in its own folder `shotshine/variant_b/`
+- Up to four app facts such as "Works offline" on one more phone image (`--fact "Works offline"`, Basic and Plus)
 - Clean phone status bars, 10:00 and full battery (`--status-bar off` keeps yours)
 - Every other screenshot inside a device frame, headline checked against real font metrics
 - Feature graphic 1024 × 500, icon, store texts; with Plus up to 13 extra store languages (14 in total), translated automatically

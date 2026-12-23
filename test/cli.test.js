@@ -54,6 +54,18 @@ test("variant B and status bar are sent only when asked for", async () => {
   assert.equal(order().status_bar, "off");
 });
 
+test("app facts: up to four, in the order given", async () => {
+  const dir = tmp(); writeFileSync(join(dir, "a.png"), "x");
+  const r = await run(dir, "preview", "--no-wait", "--name", "Demo", "--fact", "Works offline", "--fact", "No account needed", "a.png");
+  assert.equal(r.code, 0, r.err);
+  assert.deepEqual(order().facts, ["Works offline", "No account needed"]);
+  body = "";
+  const five = await run(dir, "preview", "--no-wait", "--name", "Demo", ...["1", "2", "3", "4", "5"].flatMap((x) => ["--fact", `Fact ${x}`]), "a.png");
+  assert.notEqual(five.code, 0);
+  assert.match(five.err, /up to 4/);
+  assert.equal(body, "");                                    // nothing was uploaded
+});
+
 test("Google Play order stays as before; unknown store is refused", async () => {
   const dir = tmp(); writeFileSync(join(dir, "a=b.PNG"), "x");
   await run(dir, "preview", "--no-wait", "--name", "Demo", "--platform", "phone", "./a=b.PNG");
