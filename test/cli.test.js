@@ -8,7 +8,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
 const CLI = resolve("bin/shotshine.js"), ID = "0a1b2c3d-0000-4000-8000-000000000000";
-let server, base, body = "", zip;
+let server, base, url = "", body = "", zip;
 const tmp = () => mkdtempSync(join(tmpdir(), "shotshine-"));
 const makeZip = (files) => {
   const dir = tmp();
@@ -21,7 +21,7 @@ const order = () => JSON.parse(body.match(/name="order"\r\n\r\n(.*?)\r\n--/s)[1]
 
 before(async () => {
   server = createServer((q, r) => {
-    const parts = [];
+    const parts = []; if (q.url !== "/file.zip" && !q.url.includes("/orders/")) url = q.url;
     q.on("data", (d) => parts.push(d)).on("end", () => {
       if (q.method === "POST") body = Buffer.concat(parts).toString("latin1");
       if (q.url === "/file.zip") return r.end(zip);
@@ -64,6 +64,24 @@ test("app facts: up to four, in the order given", async () => {
   assert.notEqual(five.code, 0);
   assert.match(five.err, /up to 4/);
   assert.equal(body, "");                                    // nothing was uploaded
+});
+
+test("look, texts, icon and logo reach the order; nothing extra without them", async () => {
+  const d = tmp(); for (const f of ["a.png", "i.png", "l.png"]) writeFileSync(join(d, f), "x"); writeFileSync(join(d, "full.txt"), "Plans your week.\n");
+  const r = await run(d, "preview", "--name", "Grid", "--style", "horizon", "--background", "place_desk", "--color", "#1f6feb", "--claim", "Plan more.", "--claim", "Stress less.", "--tagline", "A calm planner", "--short-description", "Plan your week", "--full-description", "full.txt", "--icon", "i.png", "--logo", "l.png", "a.png");
+  assert.equal(r.code, 0, r.err); const { screenshots, ...o } = order(); assert.equal(screenshots.length, 1);
+  assert.deepEqual(o, { name: "Grid", icon: "icon.png", logo: "logo.png", archetype: "horizon", theme: "place_desk", brand_hex: "#1f6feb", tagline: "A calm planner", short_description: "Plan your week", description: "Plans your week.", claim: ["Plan more.", "Stress less."] });
+  assert.match(body, /filename="logo\.png"/);
+  await run(d, "preview", "--name", "Grid", "a.png"); assert.deepEqual(Object.keys(order()).sort(), ["name", "screenshots"]);
+  assert.equal((await run(d, "preview", "--name", "Grid", "--claim", "a", "--claim", "b", "--claim", "c", "a.png")).code, 1);
+});
+
+test("styles, check and check-texts call their endpoints; check needs the user's confirmation", async () => {
+  const d = tmp(); writeFileSync(join(d, "t.json"), '{"store":"google_play"}');
+  assert.equal((await run(d, "styles", "--description", "Gym log")).code, 0); assert.equal(url, "/api/v1/styles?description=Gym+log");
+  const no = await run(d, "check", "https://apps.apple.com/us/app/id1"); assert.equal(no.code, 1); assert.match(no.err, /permission/); assert.equal(url, "/api/v1/styles?description=Gym+log");
+  assert.equal((await run(d, "check", "https://apps.apple.com/us/app/id1", "--permission-confirmed")).code, 0); assert.equal(url, "/api/v1/check"); assert.deepEqual(JSON.parse(body), { url: "https://apps.apple.com/us/app/id1", permission_confirmed: true });
+  assert.equal((await run(d, "check-texts", "t.json")).code, 0); assert.equal(url, "/api/v1/check-texts"); assert.equal(body, '{"store":"google_play"}');
 });
 
 test("Google Play order stays as before; unknown store is refused", async () => {

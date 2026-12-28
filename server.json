@@ -3,7 +3,7 @@
   "name": "io.github.wawy001/shotshine",
   "title": "Shotshine",
   "description": "App Store and Google Play screenshots in device frames. Free preview, pay once.",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "websiteUrl": "https://shotshine.app/agents",
   "repository": { "url": "https://github.com/wawy001/shotshine-agent", "source": "github" },
   "remotes": [{ "type": "streamable-http", "url": "https://shotshine.app/mcp" }]

@@ -43,6 +43,8 @@ npx shotshine specs               # formats, sizes, packages
 - Phone, 7″ and 10″ tablet, foldable — and with Plus: Chromebook, Android TV + banner, Wear OS, Android Automotive, Android XR
 - App Store: iPhone, iPad, iPhone Duo — and with Plus: Mac, Apple TV, Apple Vision Pro, Apple Watch (plain app screens)
 - Phone screenshots can be reused for other devices (`--reuse ios_tablet,tablet_10`); anything Apple cares about has to be confirmed by you first
+- Eight styles, 15 real places and 38 ready-made motifs (`npx shotshine styles`, then `--style horizon --background place_kitchen`)
+- Check a live listing (`npx shotshine check <link> --permission-confirmed`) or draft store texts (`npx shotshine check-texts texts.json`)
 - Plus: a second design for a store test (`--variant-b auto`), in its own folder `shotshine/variant_b/`
 - Up to four app facts such as "Works offline" on one more phone image (`--fact "Works offline"`, Basic and Plus)
 - Clean phone status bars, 10:00 and full battery (`--status-bar off` keeps yours)
