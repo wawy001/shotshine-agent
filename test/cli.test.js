@@ -8,7 +8,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
 const CLI = resolve("bin/shotshine.js"), ID = "0a1b2c3d-0000-4000-8000-000000000000";
-let server, base, url = "", body = "", zip;
+let kit, server, base, url = "", body = "", zip;
 const tmp = () => mkdtempSync(join(tmpdir(), "shotshine-"));
 const makeZip = (files) => {
   const dir = tmp();
@@ -26,7 +26,7 @@ before(async () => {
       if (q.method === "POST") body = Buffer.concat(parts).toString("latin1");
       if (q.url === "/file.zip") return r.end(zip);
       r.setHeader("content-type", "application/json");
-      r.end(JSON.stringify({ id: ID, step: q.method === "POST" ? "queued" : "done", progress: 100, order_page: "x", download: `${base}/file.zip` }));
+      r.end(JSON.stringify({ id: ID, step: q.method === "POST" ? "queued" : "done", progress: 100, order_page: "x", download: `${base}/file.zip`, ...(kit ? { ad_kit: kit } : {}) }));
     });
   });
   await new Promise((ok) => server.listen(0, "127.0.0.1", ok));
@@ -82,6 +82,15 @@ test("styles, check and check-texts call their endpoints; check needs the user's
   const no = await run(d, "check", "https://apps.apple.com/us/app/id1"); assert.equal(no.code, 1); assert.match(no.err, /permission/); assert.equal(url, "/api/v1/styles?description=Gym+log");
   assert.equal((await run(d, "check", "https://apps.apple.com/us/app/id1", "--permission-confirmed")).code, 0); assert.equal(url, "/api/v1/check"); assert.deepEqual(JSON.parse(body), { url: "https://apps.apple.com/us/app/id1", permission_confirmed: true });
   assert.equal((await run(d, "check-texts", "t.json")).code, 0); assert.equal(url, "/api/v1/check-texts"); assert.equal(body, '{"store":"google_play"}');
+});
+
+test("status names the Launch & Ad Kit only when the order offers it", async () => {
+  assert.doesNotMatch((await run(tmp(), "status", ID)).out, /Ad Kit/);
+  kit = { state: "offer", price: "€4.99, one-time", url: "https://x/order?id=1" };
+  assert.match((await run(tmp(), "status", ID)).out, /optional: Launch & Ad Kit.*€4\.99, one-time.*order\?id=1/);
+  kit = { state: "done", download: "https://x/kit" };
+  assert.match((await run(tmp(), "status", ID)).out, /ad kit: https:\/\/x\/kit/);
+  kit = undefined;
 });
 
 test("Google Play order stays as before; unknown store is refused", async () => {

@@ -73,6 +73,8 @@ function show(o) {
   for (const p of o.previews ?? []) console.log(`  preview: ${p.url}`);
   if (o.step === "preview_ready") console.log(`\n  Open to choose a package and download: ${o.order_page}`);
   if (o.download) console.log(`  download: ${o.download}`);
+  if (o.ad_kit?.state === "offer") console.log(`  optional: Launch & Ad Kit, ad images and social posts from this set (${o.ad_kit.price}): ${o.ad_kit.url}`);
+  else if (o.ad_kit?.download) console.log(`  ad kit: ${o.ad_kit.download}`);
   if (o.error) console.log(`  error: ${o.error}`);
 }
 

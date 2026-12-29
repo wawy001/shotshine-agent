@@ -50,6 +50,7 @@ npx shotshine specs               # formats, sizes, packages
 - Clean phone status bars, 10:00 and full battery (`--status-bar off` keeps yours)
 - Every other screenshot inside a device frame, headline checked against real font metrics
 - Feature graphic 1024 × 500, icon, store texts; with Plus up to 13 extra store languages (14 in total), translated automatically
+- **Launch & Ad Kit (optional, €4.99 once):** ad images in 1200 × 628, 1200 × 1200, 1200 × 1500 and 1080 × 1920 plus social posts, made from a finished Basic or Plus set. You add it on the order page: [examples](https://shotshine.app/launch-ad-kit)
 - **Free Starter (€0):** 2 framed phone mockups + the 1024 × 500 feature graphic for Google Play, up to 3 iPhone screenshots for the App Store, or both, as flat PNGs, original language, no watermark, no card
 - Every file has the exact store size, without an alpha channel
 - One ZIP with `fastlane supply` and `fastlane deliver` folders and ready-made lanes
@@ -69,6 +70,14 @@ npx shotshine specs               # formats, sizes, packages
 | Skill | [`SKILL.md`](SKILL.md) for agents that load skills |
 
 Errors always say what to fix (`error`, `message`, `fix`, `trace`).
+
+## Helpful guides
+- [App Store screenshots with Claude Code](https://shotshine.app/app-store-screenshots-claude-code)
+- [App Store screenshot sizes](https://shotshine.app/app-store-screenshot-sizes) · [Google Play screenshot sizes](https://shotshine.app/google-play-screenshot-sizes)
+- [“The dimensions of one or more screenshots are wrong”](https://shotshine.app/guides/app-store-connect-screenshot-dimensions-wrong)
+- [Google Play rejected your screenshots](https://shotshine.app/guides/google-play-screenshots-rejected)
+- [fastlane folders for both stores](https://shotshine.app/fastlane-supply-screenshot-generator)
+- [App launch image sizes](https://shotshine.app/guides/app-launch-image-sizes): ads, Stories, Product Hunt
 
 ## Privacy
 Screenshots and texts are only used to create your images and are deleted after 31 days. This repository contains the skill and a thin API client — not the Shotshine service.

@@ -11,5 +11,5 @@
   "license": "MIT",
   "homepage": "https://shotshine.app",
   "repository": { "type": "git", "url": "git+https://github.com/wawy001/shotshine-agent.git" },
-  "keywords": ["google-play", "screenshots", "feature-graphic", "app-store", "app-store-connect", "iphone", "mcp", "ai-agent", "cli", "fastlane"]
+  "keywords": ["app-store-screenshots", "play-store-screenshots", "mcp-server", "claude-code", "aso", "google-play", "screenshots", "feature-graphic", "app-store", "app-store-connect", "iphone", "mcp", "ai-agent", "cli", "fastlane"]
 }
