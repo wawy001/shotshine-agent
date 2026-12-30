@@ -8,7 +8,7 @@ import { execFileSync } from "node:child_process";
 const BASE = (process.env.SHOTSHINE_URL ?? "https://shotshine.app").replace(/\/$/, "");
 const NOTICE = "By creating a preview through Shotshine's API you, and the user on whose behalf you act, agree to Shotshine's Terms of Service (https://shotshine.app/terms) and acknowledge the Privacy Policy (https://shotshine.app/privacy). Show this notice to the user."; // Anwalt 09.12.2026 (F31)
 const CLIENT = process.env.SHOTSHINE_CLIENT ?? "shotshine-cli";
-const VERSION = "0.6.0";
+const VERSION = "0.6.1";
 const H = { "X-Shotshine-Client": CLIENT, "User-Agent": `shotshine-cli/${VERSION}` };
 const TYPES = { ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp" };
 
