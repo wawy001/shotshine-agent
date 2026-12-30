@@ -49,7 +49,7 @@ npx shotshine specs               # formats, sizes, packages
 - Up to four app facts such as "Works offline" on one more phone image (`--fact "Works offline"`, Basic and Plus)
 - Clean phone status bars, 10:00 and full battery (`--status-bar off` keeps yours)
 - Every other screenshot inside a device frame, headline checked against real font metrics
-- Feature graphic 1024 × 500, icon, store texts; with Plus up to 13 extra store languages (14 in total), translated automatically
+- Feature graphic 1024 × 500, icon, store texts; with Plus up to 13 extra store languages (14 in total) from 36, including Japanese, Arabic, Hebrew, Hindi and Thai, translated automatically
 - **Launch & Ad Kit (optional, €4.99 once):** ad images in 1200 × 628, 1200 × 1200, 1200 × 1500 and 1080 × 1920 plus social posts, made from a finished Basic or Plus set. You add it on the order page: [examples](https://shotshine.app/launch-ad-kit)
 - **Free Starter (€0):** 2 framed phone mockups + the 1024 × 500 feature graphic for Google Play, up to 3 iPhone screenshots for the App Store, or both, as flat PNGs, original language, no watermark, no card
 - Every file has the exact store size, without an alpha channel
