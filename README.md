@@ -53,6 +53,8 @@ npx shotshine specs               # formats, sizes, packages
 - **Launch & Ad Kit (optional, €4.99 once):** ad images in 1200 × 628, 1200 × 1200, 1200 × 1500 and 1080 × 1920 plus social posts, made from a finished Basic or Plus set. You add it on the order page: [examples](https://shotshine.app/launch-ad-kit)
 - **Free Starter (€0):** 2 framed phone mockups + the 1024 × 500 feature graphic for Google Play, up to 3 iPhone screenshots for the App Store, or both, as flat PNGs, original language, no watermark, no card
 - Every file has the exact store size, without an alpha channel
+- Basic and Plus: a GitHub Actions workflow and fastlane lanes in `shotshine/ci/` ([setup](https://shotshine.app/agents#ci)). It uploads only the images, started by hand, with a test run first
+- Basic and Plus: your original screenshots and `shotshine.json` in `shotshine/source/`. Open the ZIP on the first page of [Create](https://shotshine.app/create) and swap only the screenshots that changed
 - One ZIP with `fastlane supply` and `fastlane deliver` folders and ready-made lanes
 
 ## How it works
